@@ -1,0 +1,148 @@
+.atelier {
+  --rail: clamp(56px, 6.8vw, 116px);
+  --edge: clamp(21px, 4.25vw, 78px);
+  --line: clamp(40px, 5.3vw, 90px);
+  --paper: #fbfaf5;
+  --board: min(76vw, 144vh, 1480px);
+  --board: min(76vw, 144dvh, 1480px);
+  color: #20201f;
+  display: grid;
+  place-items: center;
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: none;
+}
+.colour-wall, .skip {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+}
+.skip { cursor: pointer; }
+.stack {
+  width: var(--board);
+  position: relative;
+  isolation: isolate;
+  touch-action: pinch-zoom;
+}
+.stack::before, .stack::after, .prints, .proofs {
+  background-color: var(--paper);
+  box-shadow: 1px 3px 5px #291b1710, 2px 9px 24px #291b1714;
+}
+.stack::before, .stack::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  transform: translate(.8%, 1.5%) rotate(2.8deg);
+  background-color: #ebe5d7;
+}
+.stack::after {
+  transform: translate(-.65%,.35%) rotate(-2.1deg);
+  background-color: #f4f2e9;
+}
+.prints { display: grid; }
+.impression {
+  position: relative;
+  grid-area: 1/1;
+  padding: var(--rail) var(--edge);
+  background: var(--paper);
+  min-width: 0;
+}
+.study { display: block; width: 100%; cursor: zoom-in; }
+.study canvas, .proofs canvas {
+  width: 100%;
+  aspect-ratio: 17 / 2;
+  display: block;
+}
+.collected .study img {
+  aspect-ratio: auto;
+  height: max(90px, calc(77dvh - 2 * var(--rail)));
+  object-fit: contain;
+}
+.collected.focused .study img { height: calc(100dvh - 2 * var(--rail)); }
+.collected .proofs img {
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.collected .proof-grid { grid-auto-rows: max-content; }
+.impression h1 {
+  position: absolute;
+  left: var(--edge);
+  bottom: calc(var(--rail) / 2);
+  margin: 0;
+  transform: translateY(50%);
+  font: 400 clamp(15px, 1.25vw, 24px)/1.3 "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+  letter-spacing: .13em;
+}
+.replay {
+  position: absolute;
+  right: calc(var(--edge) - 6px);
+  top: calc(var(--rail) / 2 - 22px);
+  width: 44px;
+  height: 44px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+}
+.replay svg { width: 28px; fill: currentColor; }
+.replay:hover, .atelier .home:hover { color: var(--blue); }
+.replay:hover svg { animation: wink .49s ease; }
+@keyframes wink { 0%, 100% { transform:scaleY(1); } 47%, 58% { transform:scaleY(.09); } }
+
+.atelier.focused .stack {
+  --paper: white;
+  --board: 100vw;
+  --edge: 4vw;
+  --rail: clamp(44px, 10dvh, 106px);
+  height: 100%;
+  display: grid;
+}
+.focused .stack::before, .focused .stack::after, .stack.all::before, .stack.all::after { display: none; }
+.focused .study { cursor: zoom-out; }
+.focused .impression { display: grid; place-items:center; }
+.focused .study canvas { max-width: calc((100dvh - 2 * var(--rail)) * 8.5); margin: auto; }
+
+.stack.all {
+  width: min(87vw, 1720px);
+  height: 87vh;
+  height: 87dvh;
+  --rail: clamp(52px, 8.5dvh, 100px);
+  --edge: clamp(18px, 3vw, 54px);
+}
+.proofs {
+  position: absolute;
+  inset: 0;
+  padding: var(--rail) var(--edge);
+  display: grid;
+  touch-action: pan-y pinch-zoom;
+}
+.proof-grid {
+  display: grid;
+  gap: 8px clamp(10px, 1.55vw, 32px);
+  grid-template-columns: repeat(var(--columns), minmax(0,1fr));
+  grid-auto-rows: minmax(max-content,1fr);
+  align-items: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.proof-grid button { position:relative; min-width:0; }
+.proof-grid button::after {
+  position:absolute;
+  content: "";
+  inset: 0;
+  border: 2px solid transparent;
+}
+.proof-grid button[aria-current]::after,
+.proof-grid button:hover::after { border-color: var(--blue); }
+@media (max-width: 740px), (orientation: portrait) {
+  .atelier { --board: 88vw; --rail: clamp(53px, 8.6vw, 85px); }
+  .stack.all { width: 93vw; height: 94dvh; }
+  .stack::before { transform: translate(.5%, 2%) rotate(4deg); }
+  .stack::after { transform: translate(-.2%,.5%) rotate(-3deg); }
+}
+@media (max-height: 410px) {
+  .atelier { --rail: 45px; --board: min(80vw, 140dvh); }
+  .stack.all { --rail: 43px; height: 95dvh; }
+}

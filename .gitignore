@@ -16,3 +16,4 @@ secrets/
 
 # 原件可能含 GPS，站点只引用 assets/ 下的展示副本
 /Photography/
+/Painting/

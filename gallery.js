@@ -9,12 +9,14 @@ const exhibition = (() => {
   const sheets = find('.sheets');
   const folio = find('.folio');
   const status = find('[role="status"]');
-  const items = window.YYTPhotos;
+  const catalog = photographyIndex(window.YYTPhotos);
+  const series = seriesReader(root, '#photography', changeList);
+  let items = catalog;
   const perPage = 28;
-  const lastPage = Math.ceil(items.length / perPage) - 1;
+  const lastPage = () => Math.ceil(items.length / perPage) - 1;
   const number = n => String(n).padStart(2, '0');
-  const caption = n => window.YYTCaptions[items[n].file] || number(n + 1);
-  const source = (size, n) => 'assets/' + size + '/' + encodeURIComponent(items[n].file);
+  const caption = n => items[n].title || window.YYTCaptions[items[n].file] || number(n + 1);
+  const source = (size, item) => 'assets/' + size + '/' + encodeURIComponent(item.file);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const glide = 'cubic-bezier(.48,.02,.18,1)';
   let index = 0;
@@ -26,11 +28,11 @@ const exhibition = (() => {
   let wheelDone = false;
   let lastWheel = 0;
 
-  function thumbnail(n) {
+  function thumbnail(item) {
     const img = new Image();
     img.alt = '';
     img.draggable = false;
-    img.src = source('thumbs', n);
+    img.src = source('thumbs', item);
     return img;
   }
 
@@ -39,21 +41,34 @@ const exhibition = (() => {
     frame.className = 'slide';
     const print = document.createElement('button');
     print.className = 'print';
-    print.style.setProperty('--ratio', items[n].width / items[n].height);
-    print.setAttribute('aria-pressed', 'false');
-    print.setAttribute('aria-label', caption(n) + '，查看原图');
-    const veil = thumbnail(n);
-    veil.className = 'veil';
+    const work = items[n];
+    const front = work.pieces?.[0] || work;
+    print.style.setProperty('--ratio', front.width / front.height);
     const words = document.createElement('span');
     words.className = 'words';
     words.textContent = caption(n);
-    print.append(veil, words);
+    if (work.pieces) {
+      print.classList.add('album');
+      print.setAttribute('aria-label', '展开系列，' + work.title + '，共 ' + work.pieces.length + ' 张');
+      const size = document.createElement('span');
+      size.className = 'series-size';
+      size.textContent = work.pieces.length + ' 张 ↗';
+      words.append(size);
+      print.append(seriesPile(work,thumbnail,false), words);
+    } else {
+      print.setAttribute('aria-pressed', 'false');
+      print.setAttribute('aria-label', caption(n) + '，查看原图');
+      const veil = thumbnail(work);
+      veil.className = 'veil';
+      print.append(veil, words);
+    }
     frame.append(print);
     return frame;
   }
 
   // Only load a full-size image for the current work, never for the grid.
   function loadOriginal() {
+    if (items[index].pieces) return;
     const print = slides.querySelector('.print');
     if (print.querySelector('.original')) return;
     const img = new Image();
@@ -68,11 +83,12 @@ const exhibition = (() => {
       if (print.getAttribute('aria-pressed') === 'true') print.classList.add('clear');
     };
     print.querySelector('.words').before(img);
-    img.src = source('full', index);
+    img.src = source('full', items[index]);
   }
 
   function flipVeil() {
     if (busy || reader.hidden) return;
+    if (items[index].pieces) return series.open(index);
     loadOriginal();
     const print = slides.querySelector('.print');
     const image = print.querySelector('.original');
@@ -89,9 +105,15 @@ const exhibition = (() => {
       const tile = document.createElement('button');
       tile.className = 'thumb';
       tile.dataset.index = n;
-      tile.setAttribute('aria-label', '第 ' + (n + 1) + ' 张，' + caption(n));
+      const item = items[n];
+      tile.setAttribute('aria-label', item.pieces ? '展开系列，' + item.title + '，共 ' + item.pieces.length + ' 张' : '第 ' + (n + 1) + ' 张，' + caption(n));
       if (n === index) tile.setAttribute('aria-current', 'true');
-      tile.append(thumbnail(n));
+      if (item.pieces) {
+        tile.classList.add('album');
+        const front = item.pieces[0];
+        tile.style.setProperty('--ratio',front.width/front.height);
+        tile.append(seriesPile(item,thumbnail,true));
+      } else tile.append(thumbnail(item));
       grid.append(tile);
     }
     return grid;
@@ -102,22 +124,29 @@ const exhibition = (() => {
     find('.up').hidden = index === 0;
     find('.down').hidden = index === items.length - 1;
     find('.prev').hidden = sheet === 0;
-    find('.next').hidden = sheet === lastPage;
+    find('.next').hidden = sheet === lastPage();
     folio.setAttribute('aria-expanded', String(grid));
     folio.textContent = grid
       ? number(sheet * perPage + 1) + '–' + number(Math.min(items.length, (sheet + 1) * perPage)) + ' / ' + number(items.length)
       : number(index + 1) + ' / ' + number(items.length);
     folio.setAttribute('aria-label', (grid ? '关闭全览，' : '打开全览，') + folio.textContent);
-    status.textContent = grid ? '全览，第 ' + (sheet + 1) + ' 页' : folio.textContent + ' ' + caption(index);
+    status.textContent = series.title + (grid ? '全览，第 ' + (sheet + 1) + ' 页' : folio.textContent + ' ' + caption(index));
   }
 
   function reset() {
+    series.reset(catalog);
+    setList(catalog,0);
+  }
+
+  function setList(list,n) {
     revision++;
     busy = false;
     wheelTotal = lastWheel = 0;
     touch = null;
     wheelDone = false;
-    index = sheet = 0;
+    items = list;
+    index = n;
+    sheet = Math.floor(n / perPage);
     reader.hidden = false;
     overview.hidden = true;
     sheets.replaceChildren();
@@ -125,10 +154,20 @@ const exhibition = (() => {
     updateControls();
   }
 
+  function changeList(list,n,grid,opening) {
+    setList(list,n);
+    if (grid) showOverview(true);
+    else {
+      loadOriginal();
+      unfold(slides,opening);
+    }
+    (grid ? sheets.querySelector('[aria-current]') : slides.querySelector('button')).focus({preventScroll:true});
+  }
+
   async function turn(target) {
     const grid = !overview.hidden;
     const current = grid ? sheet : index;
-    if (busy || target < 0 || target === current || target > (grid ? lastPage : items.length - 1)) return;
+    if (busy || target < 0 || target === current || target > (grid ? lastPage() : items.length - 1)) return;
     busy = true;
     const token = revision;
     const container = grid ? sheets : slides;
@@ -175,6 +214,7 @@ const exhibition = (() => {
 
   async function choose(n) {
     if (busy) return;
+    if (items[n].pieces) return series.open(n,true);
     const token = revision;
     showOverview(false);
     folio.focus({preventScroll:true});
@@ -240,6 +280,11 @@ const exhibition = (() => {
       e.preventDefault();
       showOverview(false);
       folio.focus({preventScroll:true});
+      return;
+    }
+    if (e.key === 'Escape' && series.title) {
+      e.preventDefault();
+      series.close();
       return;
     }
     const keys = overview.hidden ? ['ArrowUp','ArrowDown'] : ['ArrowLeft','ArrowRight'];

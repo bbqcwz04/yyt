@@ -8,10 +8,16 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="gallery.css">
+  <link rel="stylesheet" href="painting.css">
+  <link rel="stylesheet" href="series.css?v=1">
   <script defer src="photos.js"></script>
   <script defer src="captions.js"></script>
-  <script defer src="gallery.js"></script>
-  <script defer src="main.js"></script>
+  <script defer src="series.js?v=1"></script>
+  <script defer src="gallery.js?v=series1"></script>
+  <script defer src="inks.js"></script>
+  <script defer src="eye-wall.js"></script>
+  <script defer src="painting.js?v=series1"></script>
+  <script defer src="main.js?v=series1"></script>
 </head>
 <body>
   <!-- The two Ys share a drawing so the mark stays aligned on any device. -->
@@ -34,7 +40,7 @@
               <img src="assets/photography.svg" alt="" width="1360" height="160">
               <span lang="en">Photography</span>
             </a>
-            <a href="#painting" aria-label="绘画 Painting" data-pupil="0.803 0.292">
+            <a href="#painting" aria-label="绘画 Painting">
               <img src="assets/painting.svg" alt="" width="1360" height="160">
               <span lang="en">Painting</span>
             </a>
@@ -66,6 +72,7 @@
 
     <section class="scene gallery" aria-label="摄影 Photography" hidden>
       <button class="home" aria-label="返回 YYT 作品目录">YYT</button>
+      <button class="series-back" hidden>← 摄影</button>
       <div class="reader">
         <div class="slides"></div>
         <button class="bar up" aria-label="上一张" hidden></button>
@@ -77,6 +84,26 @@
         <button class="bar next" aria-label="下一页"></button>
       </div>
       <button class="folio" aria-expanded="false" aria-label="打开全览"></button>
+      <div class="sr-only" role="status"></div>
+    </section>
+    <section class="scene atelier" aria-label="绘画 Painting" hidden>
+      <canvas class="colour-wall" aria-hidden="true"></canvas>
+      <button class="skip" aria-label="跳过绘画开场" hidden></button>
+      <div class="stack" hidden>
+        <div class="prints"></div>
+        <div class="proofs" hidden></div>
+        <button class="home" aria-label="返回 YYT 作品目录">YYT</button>
+        <button class="series-back" hidden>← 绘画</button>
+        <button class="replay" aria-label="重播眨眼开场" title="重播眨眼开场">
+          <svg viewBox="0 0 36 22" aria-hidden="true">
+            <path fill="none" stroke="currentColor" stroke-width="1.7" d="M1.5 11Q17-6.5 34.5 11Q18.5 28 1.5 11Z"/>
+            <circle cx="18" cy="11" r="5.6"/>
+          </svg>
+        </button>
+        <button class="bar up" aria-label="上一幅" hidden></button>
+        <button class="bar down" aria-label="下一幅"></button>
+        <button class="folio" aria-expanded="false" aria-label="打开绘画全览"></button>
+      </div>
       <div class="sr-only" role="status"></div>
     </section>
     <section class="scene placeholder" aria-labelledby="section-title" hidden>

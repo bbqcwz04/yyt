@@ -9,6 +9,7 @@ let fromIndex = false;
 let transition;
 
 function setPanel(id) {
+  if (id === 'left') inkStudies.load();
   for (const button of switches) {
     const panel = document.getElementById(button.getAttribute('aria-controls'));
     const open = panel.id === id;
@@ -25,6 +26,7 @@ document.addEventListener('click', event => {
 
 function screenFor(link) {
   if (link.hash === '#photography') return exhibition.root;
+  if (link.hash === '#painting') return painting.root;
   cover.querySelector('img').src = link.querySelector('img').src;
   cover.querySelector('h1').textContent = link.querySelector(':scope > span').textContent;
   return cover;
@@ -33,6 +35,7 @@ function screenFor(link) {
 // The reflection is a non-interactive copy of the destination's opening frame.
 // Each coordinate is relative to the cropped 17:2 strip, not the viewport.
 for (const link of links) {
+  if (!link.hasAttribute('data-pupil')) continue;
   const [x, y] = link.dataset.pupil.split(' ').map(Number);
   const image = link.querySelector('img');
   const miniature = screenFor(link).cloneNode(true);
@@ -132,7 +135,8 @@ function showRoute(event) {
   transition?.();
   const link = links.find(item => item.hash === location.hash);
   const comingFromHome = !signature.hidden;
-  cover.hidden = exhibition.root.hidden = true;
+  if (!painting.root.hidden) painting.leave();
+  cover.hidden = exhibition.root.hidden = painting.root.hidden = true;
   if (link) {
     fromIndex = Boolean(event && !new URL(event.oldURL).hash);
     activeLink = link;
@@ -143,7 +147,12 @@ function showRoute(event) {
     }
     page.hidden = false;
     document.title = link.querySelector(':scope > span').textContent + ' — YYT';
-    if (comingFromHome && !link.closest('.gap').inert) enterThroughEye(link, page);
+    const entering = comingFromHome && !link.closest('.gap').inert;
+    if (page === painting.root) {
+      painting.enter(link.querySelector('img'), entering && !reduceMotion.matches);
+    } else if (entering) {
+      enterThroughEye(link, page);
+    }
     if (!transition) signature.hidden = true;
   } else {
     document.title = 'YYT';
@@ -171,6 +180,7 @@ window.addEventListener('hashchange', showRoute);
 window.addEventListener('resize', () => transition?.());
 back.addEventListener('click', returnToIndex);
 exhibition.root.querySelector('.home').addEventListener('click', returnToIndex);
+painting.root.querySelector('.home').addEventListener('click', returnToIndex);
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || event.defaultPrevented) return;
   if (activeLink) {

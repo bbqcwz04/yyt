@@ -1,0 +1,144 @@
+/* A series changes the scope of the page counter and the top-left return. */
+.series-back {
+  position: absolute;
+  top: calc(var(--rail) / 2 - 22px);
+  left: calc(var(--edge) - 6px);
+  z-index: 2;
+  padding: 0 6px;
+  height: 44px;
+  font: 400 clamp(15px,1.2vw,21px)/1 "Songti SC", "Noto Serif CJK SC", serif;
+  letter-spacing: .06em;
+}
+.series-size, .pile-size {
+  font: 400 13px/1.2 ui-monospace, "SFMono-Regular", Menlo, monospace;
+  text-indent: 0;
+  letter-spacing: 0;
+}
+.series-size { cursor: pointer; }
+.series-pile { position:relative; display:block; isolation:isolate; }
+.leaf {
+  position:absolute;
+  inset:0;
+  background: white;
+  overflow:hidden;
+  box-shadow: 0 1px 2px #25191525, 0 4px 13px #29191419;
+  transition:transform .32s var(--glide);
+}
+.pile-size {
+  position:absolute;
+  bottom:0;
+  right:0;
+  padding:2px 4px;
+  background:var(--paper,white);
+  font-size:11px;
+}
+
+/* Photographic stacks have the same gauze as individual prints. */
+.print.album {
+  overflow: visible;
+  background: none;
+  transform: scale(.86);
+}
+.print.album .series-pile {
+  position: absolute;
+  inset: 0;
+}
+.gallery .leaf:first-child { transform: translate(-5%, -1%) rotate(-7deg); }
+.gallery .leaf:nth-child(2):not(:last-of-type) { transform: translate(5%,1%) rotate(5deg); }
+.gallery .leaf:last-child { transform: translate(3%, 1%) rotate(3deg); }
+.print.album .leaf img {
+  filter: blur(clamp(7px, 1.25vmin, 18px));
+  opacity:.59;
+}
+.print.album .leaf:last-child img { opacity:.36; }
+.print.album .series-size { display:block; margin:12px auto 0; font-size:15px; }
+.thumb.album { container-type:size; display:grid; place-items:center; }
+.thumb.album .series-pile {
+  width:min(82cqw, calc(84cqh * var(--ratio)));
+  aspect-ratio:var(--ratio);
+}
+.thumb.album .leaf { box-shadow: 0 1px 5px #211a1433; }
+.thumb.album .leaf:first-child { transform:translate(-9%,-2%) rotate(-9deg); }
+.thumb.album .leaf:has(+ .pile-size) { transform:translate(5%,0) rotate(5deg); }
+
+/* The collection uses a square mount. Inside the eye series the original
+   long, narrow paper and the 30-strip overview retain their proportions. */
+.atelier.collected:not(.focused) .stack:not(.all) {
+  --board: min(86vw, max(290px,83dvh), 1024px);
+  --rail: clamp(50px,8.4dvh,96px);
+  --edge: clamp(20px,5.8dvh,70px);
+  --frame: min(calc(var(--board) - 2 * var(--edge)), calc(86dvh - 2 * var(--rail)));
+}
+.atelier.collected .study {
+  height: var(--frame);
+  display:grid;
+  place-items:center;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr);
+}
+.atelier.collected .study > img { width:100%; height:100%; object-fit:contain; }
+.atelier.collected.focused .stack { --frame:calc(100dvh - 2 * var(--rail)); }
+.atelier .study.album { cursor:pointer; }
+.impression .series-size {
+  display:inline-block;
+  margin-left:12px;
+  font-size:clamp(11px,1vw,14px);
+  vertical-align:middle;
+}
+
+/* Show only the square artboard of the supplied drawing-app screenshot. */
+.drawing-window {
+  display:block;
+  position:relative;
+  width:min(100%, var(--frame,100%));
+  aspect-ratio:1;
+  overflow:hidden;
+  margin:auto;
+}
+.drawing-window img { position:absolute; max-width:none; aspect-ratio:auto; }
+
+/* Overlapping actual strips, rather than the blank paper behind every print. */
+.atelier .series-pile {
+  width:93%;
+  aspect-ratio: 17/2;
+  margin:auto;
+}
+.atelier .leaf { outline: 3px solid var(--paper); }
+.atelier .leaf:first-child { transform:translate(1%, -75%) rotate(-6deg); }
+.atelier .leaf:nth-child(2) { transform:translate(-1%, 69%) rotate(5deg); }
+.atelier .leaf:nth-child(3) { transform:rotate(-1deg); }
+.atelier .proof-grid .leaf { outline-width: 1px; }
+.atelier .proof-grid .pile-size { bottom:-130%; right:-1%; }
+.collected .proof-grid {
+  gap:clamp(16px,3vh,42px) clamp(14px,2.2vw,40px);
+  grid-auto-rows: minmax(0,1fr);
+  align-items: center;
+  justify-items:center;
+  container-type:size;
+}
+.collected .proof-grid button {
+  width: min(100%, calc((100cqh - clamp(16px,3vh,42px)) / 2));
+  aspect-ratio:1;
+  display:grid;
+  place-items:center;
+}
+.collected .proof-grid button > img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+@media (max-width: 640px), (orientation:portrait) {
+  .atelier.collected:not(.focused) .stack:not(.all) {
+    --board:88vw;
+    --edge:clamp(18px, 5vw, 40px);
+    --rail:clamp(52px, 7dvh, 84px);
+  }
+  .collected .proof-grid { grid-auto-rows:max-content; }
+  .collected .proof-grid button { width:100%; }
+}
+@media (hover:hover) {
+  .series-back:hover, .series-size:hover { color:var(--blue); }
+  .atelier .study.album:hover .leaf:first-child { transform: translate(1%,-107%) rotate(-7deg); }
+  .atelier .study.album:hover .leaf:nth-child(2) { transform: translate(-1%,104%) rotate(6deg); }
+  .print.album:hover .leaf:first-child { transform: translate(-8%, -1%) rotate(-9deg); }
+}
