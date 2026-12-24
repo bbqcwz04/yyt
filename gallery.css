@@ -1,0 +1,215 @@
+/* Each pupil holds a scaled copy of the actual first screen. */
+.eye { position: relative; pointer-events: none; }
+.scene {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 3;
+  overflow: hidden;
+  background: white;
+  color: var(--ink);
+  font: 16px "Times New Roman", Times, serif;
+  isolation: isolate;
+}
+.placeholder { display: grid; place-items: center; }
+/* Bring up the edges of the reflection only after the eye starts fading. */
+@property --focus {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+.eye .scene, .scene.developing {
+  opacity: .26;
+  filter: grayscale(1) blur(1.6vmin);
+  --glint: radial-gradient(ellipse 44% 39% at 47% 48%,
+    black 4%, rgb(0 0 0 / calc(.54 + .46 * var(--focus, 0))) 36%,
+    rgb(0 0 0 / var(--focus, 0)) 100%);
+  -webkit-mask-image: var(--glint);
+  mask-image: var(--glint);
+}
+.eye .scene {
+  position: absolute;
+  top: var(--py);
+  left: var(--px);
+  transform: translate(-50%, -50%) scale(var(--mini, 0));
+  transform-origin: center;
+  pointer-events: none;
+}
+.zoom-eye {
+  position: fixed;
+  z-index: 2;
+  width: 1360px;
+  height: 160px;
+  pointer-events: none;
+  will-change: transform;
+}
+body:has(main > .scene:not([hidden])) { overflow: hidden; }
+.gallery {
+  --edge: clamp(22px, 3.4vw, 64px);
+  --rail: clamp(46px, 9.5vh, 112px);
+  --rail: clamp(46px, 9.5dvh, 112px);
+  --line: clamp(54px, 7vw, 112px);
+  --mat: 9vw;
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: none;
+  touch-action: pinch-zoom;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.home, .folio, .bar { position: absolute; z-index: 2; }
+.home, .folio {
+  min-height: 44px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+}
+.home {
+  top: calc(var(--rail) / 2 - 22px);
+  left: calc(var(--edge) - 8px);
+  font: 400 clamp(21px, 1.8vw, 32px)/1 "Times New Roman", Times, serif;
+  letter-spacing: -.055em;
+}
+.home::after {
+  content: "";
+  margin: 0 0 .04em .13em;
+  height: .94em;
+  width: 1.5px;
+  background: var(--blue);
+}
+.folio {
+  bottom: calc(var(--rail) / 2 - 22px);
+  right: calc(var(--edge) - 8px);
+  font: 400 clamp(13px, 1vw, 16px)/1 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  letter-spacing: -.04em;
+  white-space: pre;
+}
+.folio[aria-expanded="true"]::after {
+  content: "×";
+  margin-left: .8em;
+  font: 20px/1 Arial, sans-serif;
+}
+.bar { display: grid; place-items: center; }
+.bar::before { content: ""; background: currentColor; }
+.up, .down {
+  width: calc(var(--line) + 32px);
+  height: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.up::before, .down::before { height: 1px; width: var(--line); }
+.up { top: calc(var(--rail) / 2 - 22px); }
+.down { bottom: calc(var(--rail) / 2 - 22px); }
+.prev, .next {
+  width: 44px;
+  height: calc(var(--line) + 32px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.prev::before, .next::before { width: 1px; height: var(--line); }
+.prev { left: calc(var(--edge) - 22px); }
+.next { right: calc(var(--edge) - 22px); }
+
+/* The two layers share the exact same rectangle. Only opacity changes on reveal. */
+.reader, .overview, .slides, .slide, .sheets {
+  position: absolute;
+  inset: 0;
+}
+.slide { display: grid; place-items: center; }
+.print {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(calc(100vw - 2 * var(--mat)), calc((100vh - 2 * var(--rail)) * var(--ratio)));
+  width: min(calc(100vw - 2 * var(--mat)), calc((100dvh - 2 * var(--rail)) * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  overflow: hidden;
+  background: white;
+  cursor: pointer;
+}
+.print img, .thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  aspect-ratio: auto;
+  pointer-events: none;
+}
+.print img {
+  position: absolute;
+  inset: 0;
+  transition: opacity 480ms ease;
+}
+.veil {
+  filter: blur(clamp(7px, 1.25vmin, 18px));
+  opacity: .33;
+}
+.original { opacity: 0; }
+.words {
+  position: relative;
+  padding: 0 7%;
+  white-space: pre-line;
+  text-wrap: balance;
+  font: 400 clamp(21px, 2.25vw, 42px)/1.7 "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif;
+  letter-spacing: .18em;
+  text-indent: .18em;
+  transition: opacity 240ms ease;
+}
+.print[aria-pressed="true"] .words { opacity: 0; }
+.print.clear .original { opacity: 1; }
+.print.clear .veil { opacity: 0; }
+
+/* All cells, including those on the last page, keep identical dimensions. */
+.sheet {
+  position: absolute;
+  inset: var(--rail) max(48px, 8vw);
+  display: grid;
+  grid-template: repeat(4, minmax(0, 1fr)) / repeat(7, minmax(0, 1fr));
+  gap: clamp(12px, 3.5vh, 48px) clamp(12px, 2.3vw, 48px);
+}
+.thumb {
+  position: relative;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+}
+.thumb img {
+  opacity: .72;
+  filter: blur(clamp(1.4px, .32vmin, 4px));
+  transition: opacity .22s;
+}
+.thumb::after {
+  position: absolute;
+  content: "";
+  background: var(--blue);
+  width: 14px;
+  height: 1.5px;
+  top: calc(100% + min(1.3vh, 10px));
+  left: calc(50% - 7px);
+  opacity: 0;
+}
+.thumb[aria-current="true"]::after { opacity: 1; }
+@media (hover: hover) {
+  .thumb:hover img { opacity: 1; }
+  .bar:hover, .folio:hover { color: var(--blue); }
+}
+@media (orientation: portrait) {
+  .gallery { --mat: 5.8vw; --rail: clamp(54px, 8dvh, 84px); }
+  .sheet {
+    inset-inline: max(43px, 9.5vw);
+    grid-template: repeat(7, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+    gap: 2.7vh 3.7vw;
+  }
+}
+@media (max-height: 470px) and (orientation: landscape) {
+  .gallery { --rail: 44px; --mat: 11vw; }
+  .sheet { gap: 12px 2vw; }
+  .words { font-size: 18px; }
+}

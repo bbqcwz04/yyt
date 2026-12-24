@@ -1,0 +1,18 @@
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+*.autosave
+
+# 大型生成缓存与临时渲染
+05_AI制作系统/测试记录/cache/
+08_输出/WIP/cache/
+
+# 本地密钥与账号信息
+.env
+.env.*
+*.key
+secrets/
+
+# 原件可能含 GPS，站点只引用 assets/ 下的展示副本
+/Photography/

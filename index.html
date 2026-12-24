@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>YYT</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="gallery.css">
+  <script defer src="photos.js"></script>
+  <script defer src="captions.js"></script>
+  <script defer src="gallery.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <!-- The two Ys share a drawing so the mark stays aligned on any device. -->
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="type" aria-hidden="true">
+    <defs>
+      <path id="letter-y" d="M0 0H43V2.3H30.1L57 51L82.6 6.6Q85 2.3 77 2.3H70V0H100V2.3H96Q89 2.3 86.1 7.2L58 55.7V97.7H72.2V100H28.4V97.7H42.5V58.4L11.2 2.3H0Z"/>
+      <path id="letter-t" d="M3 0H97L98 26H95.7C93.8 8.6 88.3 2.4 72 2.4H57.8V97.7H72V100H28V97.7H42.2V2.4H28C11.7 2.4 6.2 8.6 4.3 26H2Z"/>
+    </defs>
+  </svg>
+
+  <main>
+    <nav class="signature" aria-label="YYT 作品目录">
+      <svg class="letter" viewBox="0 0 100 100" aria-hidden="true"><use href="#letter-y"/></svg>
+
+      <div class="slot">
+        <button class="switch" aria-controls="left" aria-expanded="false" aria-label="YY 之间，摄影与绘画"></button>
+        <div id="left" class="gap" inert>
+          <div class="pair">
+            <a href="#photography" aria-label="摄影 Photography" data-pupil="0.209 0.470">
+              <img src="assets/photography.svg" alt="" width="1360" height="160">
+              <span lang="en">Photography</span>
+            </a>
+            <a href="#painting" aria-label="绘画 Painting" data-pupil="0.803 0.292">
+              <img src="assets/painting.svg" alt="" width="1360" height="160">
+              <span lang="en">Painting</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <svg class="letter" viewBox="0 0 100 100" aria-hidden="true"><use href="#letter-y"/></svg>
+
+      <div class="slot">
+        <button class="switch" aria-controls="right" aria-expanded="false" aria-label="YT 之间，文字与其他创意"></button>
+        <div id="right" class="gap" inert>
+          <div class="pair">
+            <a href="#writing" aria-label="文字 Writing" data-pupil="0.794 0.277">
+              <img src="assets/writing.svg" alt="" width="1360" height="160">
+              <span lang="en">Writing</span>
+            </a>
+            <a href="#other" aria-label="其他创意 Other Works" data-pupil="0.185 0.440">
+              <img src="assets/other.svg" alt="" width="1360" height="160">
+              <span lang="en">Other Works</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <svg class="letter" viewBox="0 0 100 100" aria-hidden="true"><use href="#letter-t"/></svg>
+      <span class="caret" aria-hidden="true"></span>
+    </nav>
+
+    <section class="scene gallery" aria-label="摄影 Photography" hidden>
+      <button class="home" aria-label="返回 YYT 作品目录">YYT</button>
+      <div class="reader">
+        <div class="slides"></div>
+        <button class="bar up" aria-label="上一张" hidden></button>
+        <button class="bar down" aria-label="下一张"></button>
+      </div>
+      <div class="overview" hidden>
+        <div class="sheets"></div>
+        <button class="bar prev" aria-label="上一页" hidden></button>
+        <button class="bar next" aria-label="下一页"></button>
+      </div>
+      <button class="folio" aria-expanded="false" aria-label="打开全览"></button>
+      <div class="sr-only" role="status"></div>
+    </section>
+    <section class="scene placeholder" aria-labelledby="section-title" hidden>
+      <div class="cover">
+        <img alt="" width="1360" height="160">
+        <h1 id="section-title" lang="en"></h1>
+        <button id="return" aria-label="返回 YYT 作品目录">← YYT</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

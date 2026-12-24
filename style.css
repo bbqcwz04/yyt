@@ -1,0 +1,198 @@
+:root {
+  color-scheme: light;
+  --ink: #070707;
+  --blue: #142ce2;
+  --glide: cubic-bezier(.22, .76, .23, 1);
+  font-family: "Times New Roman", Times, serif;
+  background: #fff;
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+.type { position: absolute; }
+main {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1rem 0;
+}
+
+button, a {
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  background: none;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible { outline: 1px solid var(--blue); outline-offset: 4px; }
+
+.signature {
+  --cap: clamp(108px, 11vw, 188px);
+  --tracking: calc(var(--cap) * .055);
+  --strip: clamp(220px, 24vw, 420px);
+  --space: min(2vw, 34px);
+  --speed: 580ms;
+  position: relative;
+  display: flex;
+  align-items: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Each target straddles its gap, without changing the mark's kerning. */
+.slot { position: relative; }
+.switch {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(44px, calc(var(--cap) * .5), 68px);
+  height: calc(var(--cap) * 1.22);
+  cursor: text;
+}
+.switch[aria-expanded="true"] {
+  width: 100%;
+  height: 100%;
+  cursor: default;
+}
+.letter {
+  width: var(--cap);
+  height: var(--cap);
+  fill: currentColor;
+  pointer-events: none;
+}
+.caret, .switch::after {
+  position: absolute;
+  width: clamp(2px, calc(var(--cap) * .037), 5px);
+  height: calc(var(--cap) * 1.22);
+  background: var(--blue);
+  pointer-events: none;
+  animation: blink 1.18s steps(1, end) infinite;
+}
+.caret { left: calc(100% + var(--cap) * .08); }
+.switch::after {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.switch[aria-expanded="true"]::after {
+  content: "";
+  left: calc(var(--space) / 2);
+}
+@keyframes blink {
+  0%, 62% { opacity: 1; }
+  63% { opacity: 0; }
+}
+.signature:has([aria-expanded="true"], .switch:focus-visible) .caret { display: none; }
+.switch[aria-expanded="false"]:focus-visible::after { content: ""; }
+@media (hover: hover) and (pointer: fine) {
+  .signature:has(.switch:hover) .caret { display: none; }
+  .switch[aria-expanded="false"]:hover::after {
+    content: "";
+    animation: none;
+  }
+  .signature:has(.switch:hover) .switch:not(:hover)::after { content: none; }
+}
+
+/* Animate the apertures, never the aspect ratio of the photographs. */
+.gap {
+  --open-width: calc(var(--strip) + 2 * var(--space));
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: var(--tracking);
+  max-width: var(--open-width);
+  overflow: hidden;
+  pointer-events: none;
+  transition: width var(--speed) var(--glide);
+}
+.gap:not([inert]) { width: var(--open-width); }
+.pair {
+  flex: 0 0 var(--strip);
+  display: grid;
+  /* Keep the visible stack at cap height with extra tap space at both ends. */
+  --hit-space: 16px;
+  height: calc(var(--cap) + 2 * var(--hit-space));
+  align-content: space-between;
+  opacity: 0;
+  transition: opacity 130ms ease;
+}
+.gap:not([inert]) .pair {
+  opacity: 1;
+  transition: opacity 250ms ease 80ms;
+}
+.pair a {
+  min-height: 44px;
+  padding-top: var(--hit-space);
+  display: grid;
+  align-content: start;
+  text-align: center;
+  font-size: clamp(13px, 1.15vw, 18px);
+  line-height: 1.1;
+  gap: clamp(5px, .48vw, 9px);
+}
+.pair a:last-child {
+  align-content: end;
+  padding-block: 0 calc(var(--hit-space) - .16em);
+}
+.gap:not([inert]) .pair a { pointer-events: auto; }
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 17 / 2;
+}
+.pair a > span {
+  opacity: 0;
+  transition: opacity 100ms;
+}
+.gap:not([inert]) .pair a > span { opacity: 1; transition: opacity 240ms ease 270ms; }
+.placeholder button:focus-visible { text-decoration: underline; }
+@media (hover: hover) {
+  .placeholder button:hover { text-decoration: underline; }
+}
+
+.cover {
+  position: relative;
+  width: min(68vw, 980px);
+  text-align: center;
+}
+.cover h1 {
+  font-size: clamp(17px, 1.6vw, 25px);
+  font-weight: normal;
+  margin: .7em 0 0;
+}
+.placeholder button {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(100% + clamp(10px, 4vh, 45px));
+  font-size: 14px;
+  padding: 14px;
+  white-space: nowrap;
+  text-underline-offset: .2em;
+}
+
+@media (max-width: 760px) {
+  .signature {
+    --cap: min(15vw + 14px, 108px);
+    --strip: min(35vw - 24px, 220px);
+    --space: 2.5vw;
+  }
+  .pair a {
+    font-size: clamp(12px, 3vw, 13px);
+    gap: clamp(3px, .8vw, 5px);
+  }
+  .cover { width: 88vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::after, *::before { transition: none !important; animation: none !important; }
+}
