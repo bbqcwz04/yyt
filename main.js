@@ -19,7 +19,7 @@ function setPanel(id) {
 }
 
 document.addEventListener('click', event => {
-  if (signature.hidden || signature.inert || event.target.closest('a, .scene')) return;
+  if (signature.inert || event.target.closest('a, .scene')) return;
   const button = event.target.closest('.switch[aria-expanded="false"]');
   setPanel(button?.getAttribute('aria-controls'));
 });
@@ -67,11 +67,11 @@ signature.querySelectorAll('.eye').forEach(eye => resizeEyes.observe(eye));
 
 // Keep the scene and its eye on one optical axis. Exponential scaling keeps
 // the view travelling through the pupil even over a 100x change of scale.
-function enterThroughEye(link, page) {
+function travelThroughEye(link, page, returning = false) {
   const eye = link.querySelector('.eye');
   const strip = eye.getBoundingClientRect();
   const pupil = eye.querySelector('.scene').getBoundingClientRect();
-  if (reduceMotion.matches || !pupil.width) return;
+  if (reduceMotion.matches || !pupil.width) return false;
 
   const cx = pupil.left + pupil.width / 2;
   const cy = pupil.top + pupil.height / 2;
@@ -86,6 +86,8 @@ function enterThroughEye(link, page) {
   lens.style.top = -y + 'px';
   lens.style.transformOrigin = x + 'px ' + y + 'px';
   document.body.append(lens);
+  // The moving strip replaces the still one until the two match exactly.
+  eye.style.visibility = 'hidden';
   page.classList.add('developing');
 
   const eyeFrames = [];
@@ -103,7 +105,7 @@ function enterThroughEye(link, page) {
   }
   // Begin with the identical soft reflection. Let the eye dissolve into
   // white before the outer edges of the page become fully visible.
-  const options = {duration: 1250, fill: 'both'};
+  const options = {duration: 1250, fill: 'both', direction: returning ? 'reverse' : 'normal'};
   const eyeGone = .82;
   const animations = [
     lens.animate(eyeFrames, options),
@@ -115,59 +117,97 @@ function enterThroughEye(link, page) {
       {offset: eyeGone, opacity: .96, '--focus': 0, filter: 'grayscale(.2) blur(.32vmin)'},
       {opacity: 1, '--focus': 1, filter: 'grayscale(0) blur(0px)'}
     ], options),
-    signature.animate([{opacity:1},{opacity:0,offset:.25},{opacity:0}], options)
+    signature.animate([{opacity:1},{opacity:0,offset:.16},{opacity:0}], options)
   ];
-  signature.inert = page.inert = true;
+  page.inert = true;
   const finish = () => {
-    if (transition !== finish) return;
+    if (transition?.finish !== finish) return;
     transition = null;
-    signature.hidden = true;
-    signature.inert = page.inert = false;
+    page.inert = false;
     page.classList.remove('developing');
     lens.remove();
+    eye.style.removeProperty('visibility');
     animations.forEach(animation => animation.cancel());
+    if (returning) restoreIndex(link);
   };
-  transition = finish;
+  transition = {
+    finish,
+    reverse() {
+      returning = true;
+      animations.forEach(animation => animation.reverse());
+    }
+  };
   animations[1].onfinish = finish;
+  return true;
+}
+
+function hideSections() {
+  if (!painting.root.hidden) painting.leave();
+  cover.hidden = exhibition.root.hidden = painting.root.hidden = true;
+}
+
+function restoreIndex(link) {
+  hideSections();
+  if (link.hash === '#photography') exhibition.reset();
+  signature.inert = false;
+  link.focus({preventScroll:true});
+}
+
+function exitSection(link) {
+  // Keep the current photograph (or its overview) intact until it is tiny.
+  if (link.hash === '#photography' && !reduceMotion.matches) {
+    if (transition?.reverse) return transition.reverse();
+    if (travelThroughEye(link, exhibition.root, true)) return;
+  }
+  transition?.finish();
+  if (link.hash === '#painting' && !reduceMotion.matches) {
+    const finish = () => {
+      if (transition?.finish !== finish) return;
+      transition = null;
+      restoreIndex(link);
+    };
+    transition = {finish};
+    painting.exit(finish);
+  } else restoreIndex(link);
 }
 
 function showRoute(event) {
-  transition?.();
   const link = links.find(item => item.hash === location.hash);
-  const comingFromHome = !signature.hidden;
-  if (!painting.root.hidden) painting.leave();
-  cover.hidden = exhibition.root.hidden = painting.root.hidden = true;
-  if (link) {
-    fromIndex = Boolean(event && !new URL(event.oldURL).hash);
-    activeLink = link;
-    const page = screenFor(link);
-    if (page === exhibition.root) {
-      exhibition.reset();
-      exhibition.loadOriginal();
-    }
-    page.hidden = false;
-    document.title = link.querySelector(':scope > span').textContent + ' — YYT';
-    const entering = comingFromHome && !link.closest('.gap').inert;
-    if (page === painting.root) {
-      painting.enter(link.querySelector('img'), entering && !reduceMotion.matches);
-    } else if (entering) {
-      enterThroughEye(link, page);
-    }
-    if (!transition) signature.hidden = true;
-  } else {
+  if (!link) {
     document.title = 'YYT';
-    signature.hidden = false;
-    if (activeLink) {
-      if (activeLink.hash === '#photography') exhibition.reset();
-      setPanel(activeLink.closest('.gap').id);
-      sizeReflections();
-      activeLink.focus({preventScroll:true});
-      activeLink = null;
-    }
+    const previous = activeLink;
+    activeLink = null;
+    if (previous) exitSection(previous);
+    return;
+  }
+
+  transition?.finish();
+  const gap = link.closest('.gap');
+  const entering = !activeLink && !gap.inert;
+  hideSections();
+  fromIndex = Boolean(event && !new URL(event.oldURL).hash);
+  activeLink = link;
+  // Leave the actual index laid out beneath the section. Even on a deep link
+  // or after a resize, both animations can measure their real destination.
+  signature.inert = true;
+  if (gap.inert) setPanel(gap.id);
+  sizeReflections();
+  const page = screenFor(link);
+  if (page === exhibition.root) {
+    exhibition.reset();
+    exhibition.loadOriginal();
+  }
+  page.hidden = false;
+  document.title = link.querySelector(':scope > span').textContent + ' — YYT';
+  if (page === painting.root) {
+    painting.enter(link.querySelector('img'), entering && !reduceMotion.matches);
+  } else if (entering) {
+    travelThroughEye(link, page);
   }
 }
 
 function returnToIndex() {
+  if (!activeLink) return;
   if (fromIndex) {
     history.back();
     return;
@@ -177,7 +217,7 @@ function returnToIndex() {
 }
 
 window.addEventListener('hashchange', showRoute);
-window.addEventListener('resize', () => transition?.());
+window.addEventListener('resize', () => transition?.finish());
 back.addEventListener('click', returnToIndex);
 exhibition.root.querySelector('.home').addEventListener('click', returnToIndex);
 painting.root.querySelector('.home').addEventListener('click', returnToIndex);
@@ -185,7 +225,7 @@ document.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || event.defaultPrevented) return;
   if (activeLink) {
     returnToIndex();
-  } else {
+  } else if (!signature.inert) {
     const open = signature.querySelector('[aria-expanded="true"]');
     setPanel();
     open?.focus({preventScroll:true});

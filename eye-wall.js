@@ -5,9 +5,13 @@ function makeEyeWall(canvas, studies) {
   const ratio = 17 / 2;
   const clamp = x => Math.min(1, Math.max(0, x));
   const smooth = x => clamp(x) ** 2 * (3 - 2 * clamp(x));
+  const closeAt = 2510, closedAt = 2840, fadeAt = 2990, end = 3380;
   let cells, width, height, request;
+  let position = 0, count = 0;
 
   function layout(photo, origin) {
+    stop();
+    position = count = 0;
     width = Math.max(1,canvas.clientWidth);
     height = Math.max(1,canvas.clientHeight);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -129,7 +133,7 @@ function makeEyeWall(canvas, studies) {
       ctx.quadraticCurveTo(cx, bottom, cx - half, tip);
       ctx.closePath();
     }
-    ctx.globalAlpha = .94 * smooth(amount * 1.25);
+    ctx.globalAlpha = smooth(amount * 1.25);
     ctx.fill('evenodd');
     for (const eye of b.eyes) {
       const cx = eye * b.w;
@@ -143,43 +147,57 @@ function makeEyeWall(canvas, studies) {
     ctx.restore();
   }
 
-  function settle() {
+  function stop() {
     cancelAnimationFrame(request);
+  }
+
+  function settle() {
+    stop();
+    position = end;
+    count = cells.length;
     ctx.globalAlpha = 1;
     cells.forEach(block);
   }
 
-  function run(complete) {
-    const start = performance.now();
-    let count = 0;
-    function frame(now) {
-      const time = now - start;
-      if (time >= 3380) {
-        settle();
-        complete();
-        return;
-      }
-      // During the cascade paint only strips that have just appeared.
-      if (time < 2510) {
-        while (count < cells.length && cells[count].start <= time) draw(cells[count++]);
-      } else {
-        const closing = smooth((time - 2510) / 145);
-        const opening = smooth((time - 2740) / 185);
-        const fade = smooth((time - 2775) / 605);
-        for (const b of cells) {
-          draw(b);
-          if (opening < 1) lids(b, closing - opening);
-          if (fade > 0) {
-            ctx.globalAlpha = fade;
-            block(b);
-            ctx.globalAlpha = 1;
-          }
+  // A single timeline lets the same lids lift and the same strips leave in
+  // reverse order, even when the visitor backs out halfway through the intro.
+  function paint(time) {
+    if (time >= closeAt || position >= closeAt) {
+      const closed = smooth((time - closeAt) / (closedAt - closeAt));
+      const fade = smooth((time - fadeAt) / (end - fadeAt));
+      for (const b of cells) {
+        draw(b);
+        if (closed) lids(b, closed);
+        if (fade) {
+          ctx.globalAlpha = fade;
+          block(b);
+          ctx.globalAlpha = 1;
         }
       }
+      count = cells.length;
+    }
+    // Only touch strips that cross the playhead. The photo starts before 0.
+    while (count && cells[count - 1].start > time) {
+      const b = cells[--count];
+      ctx.clearRect(b.x, b.y, b.w, b.h);
+    }
+    while (count < cells.length && cells[count].start <= time) draw(cells[count++]);
+    position = time;
+  }
+
+  function run(complete, reverse = false) {
+    stop();
+    const start = performance.now();
+    const from = position;
+    function frame(now) {
+      const elapsed = Math.max(0, now - start);
+      const time = reverse ? Math.max(0, from - elapsed * 1.5) : Math.min(end, from + elapsed);
+      paint(time);
+      if (time === (reverse ? 0 : end)) return complete();
       request = requestAnimationFrame(frame);
     }
     frame(start);
   }
 
-  return {layout, run, settle, stop: () => cancelAnimationFrame(request)};
+  return {layout, run, settle, stop};
 }

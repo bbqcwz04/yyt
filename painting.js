@@ -12,7 +12,7 @@ const painting = (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const number = i => String(i).padStart(2, '0');
   const series = seriesReader(root, '#painting', changeList);
-  let works = [], wall, photo, origin;
+  let works = [], wall, photo, exitAnimation;
   let index = 0, session = 0, turning = false;
   let touch, wheel = 0, lastWheel = 0, wheeled = false;
 
@@ -183,26 +183,13 @@ const painting = (() => {
     ],{duration:510, easing:'cubic-bezier(.19,.72,.19,1)'});
   }
 
-  function start() {
-    stack.hidden = true;
-    status.textContent = '';
-    skip.hidden = false;
-    root.classList.remove('focused');
-    proofs.hidden = true;
-    stack.classList.remove('all');
-    prints.hidden = false;
-    wall.layout(photo, origin);
-    if (reduced.matches) showPrints();
-    else wall.run(showPrints);
-  }
-
   async function enter(image, animate) {
     const token = ++session;
     photo = image;
     const rect = image.getBoundingClientRect();
-    origin = animate ? rect : {};
     index = 0;
     stack.hidden = true;
+    status.textContent = '';
     root.classList.add('collected');
     canvas.width = canvas.clientWidth;
     canvas.height = canvas.clientHeight;
@@ -213,7 +200,7 @@ const painting = (() => {
     works = paintingIndex(loaded);
     series.reset(works);
     const failed = !loaded.some(w => w.eyes.length === 2);
-    find('.replay').hidden = folio.hidden = failed;
+    folio.hidden = failed;
     if (failed) {
       stack.hidden = false;
       find('.down').hidden = find('.up').hidden = true;
@@ -224,15 +211,46 @@ const painting = (() => {
       return;
     }
     wall = makeEyeWall(canvas,loaded);
-    if (animate) start();
-    else {
-      wall.layout(photo,origin);
-      showPrints();
+    wall.layout(photo, photo.getBoundingClientRect());
+    if (animate) {
+      skip.hidden = false;
+      wall.run(showPrints);
+    } else showPrints();
+  }
+
+  function exit(complete) {
+    const token = ++session;
+    root.inert = true;
+    skip.hidden = true;
+    wall?.stop();
+
+    // Once just the original photograph remains, fade the white canvas
+    // into the matching strip on the index, revealing the letters around it.
+    function revealIndex() {
+      exitAnimation = root.animate({opacity:[1,0]}, {duration:310, easing:'ease-out', fill:'forwards'});
+      exitAnimation.onfinish = complete;
     }
+    function openEyes() {
+      if (token !== session) return;
+      stack.hidden = true;
+      exitAnimation?.cancel();
+      if (wall) wall.run(revealIndex, true);
+      else revealIndex();
+    }
+    if (stack.hidden) return openEyes();
+    const style = getComputedStyle(stack);
+    exitAnimation = stack.animate([
+      {opacity:style.opacity, transform:style.transform},
+      {opacity:0, transform:'translateY(6vh) rotate(-3deg)'}
+    ], {duration:310, easing:'ease-in', fill:'forwards'});
+    exitAnimation.onfinish = openEyes;
   }
 
   function leave() {
     session++;
+    exitAnimation?.cancel();
+    exitAnimation = null;
+    root.inert = false;
     wall?.stop();
     wall = null;
     touch = null;
@@ -248,9 +266,8 @@ const painting = (() => {
   }
 
   function resize() {
-    if (!wall || root.hidden) return;
-    origin = {};
-    wall.layout(photo,origin);
+    if (!wall || root.hidden || root.inert) return;
+    wall.layout(photo, photo.getBoundingClientRect());
     if (stack.hidden) showPrints();
     else wall.settle();
     fitOverview();
@@ -258,11 +275,6 @@ const painting = (() => {
 
   window.addEventListener('resize',resize);
   skip.addEventListener('click',showPrints);
-  find('.replay').addEventListener('click', () => {
-    if (turning || !wall) return;
-    if (!proofs.hidden) overview(false);
-    start();
-  });
   find('.up').addEventListener('click', () => turn(index - 1));
   find('.down').addEventListener('click', () => turn(index + 1));
   prints.addEventListener('click',e => {
@@ -304,7 +316,7 @@ const painting = (() => {
     turn(index + Math.sign(delta));
   },{passive:false});
   document.addEventListener('keydown', e => {
-    if (root.hidden || !wall || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (root.hidden || root.inert || !wall || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'Escape') {
       if (!proofs.hidden) { overview(false); folio.focus({preventScroll:true}); }
       else if (root.classList.contains('focused')) focusWork();
@@ -317,5 +329,5 @@ const painting = (() => {
     } else return;
     e.preventDefault();
   });
-  return { root, enter, leave };
+  return { root, enter, exit, leave };
 })();

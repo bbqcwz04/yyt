@@ -76,20 +76,7 @@
   font: 400 clamp(15px, 1.25vw, 24px)/1.3 "Songti SC", "STSong", "Noto Serif CJK SC", serif;
   letter-spacing: .13em;
 }
-.replay {
-  position: absolute;
-  right: calc(var(--edge) - 6px);
-  top: calc(var(--rail) / 2 - 22px);
-  width: 44px;
-  height: 44px;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-}
-.replay svg { width: 28px; fill: currentColor; }
-.replay:hover, .atelier .home:hover { color: var(--blue); }
-.replay:hover svg { animation: wink .49s ease; }
-@keyframes wink { 0%, 100% { transform:scaleY(1); } 47%, 58% { transform:scaleY(.09); } }
+.atelier .home:hover { color: var(--blue); }
 
 .atelier.focused .stack {
   --paper: white;

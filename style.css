@@ -155,6 +155,10 @@ img {
   transition: opacity 100ms;
 }
 .gap:not([inert]) .pair a > span { opacity: 1; transition: opacity 240ms ease 270ms; }
+/* Keep each return target in its final position behind the open section. */
+.signature[inert] .gap, .signature[inert] .pair, .signature[inert] .pair a > span {
+  transition: none;
+}
 .placeholder button:focus-visible { text-decoration: underline; }
 @media (hover: hover) {
   .placeholder button:hover { text-decoration: underline; }
