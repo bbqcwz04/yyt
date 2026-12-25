@@ -27,6 +27,7 @@ document.addEventListener('click', event => {
 function screenFor(link) {
   if (link.hash === '#photography') return exhibition.root;
   if (link.hash === '#painting') return painting.root;
+  if (link.hash === '#writing') return writing.root;
   cover.querySelector('img').src = link.querySelector('img').src;
   cover.querySelector('h1').textContent = link.querySelector(':scope > span').textContent;
   return cover;
@@ -119,14 +120,32 @@ function travelThroughEye(link, page, returning = false) {
     ], options),
     signature.animate([{opacity:1},{opacity:0,offset:.16},{opacity:0}], options)
   ];
+  playTransition(link, page, returning, animations, () => {
+    page.classList.remove('developing');
+    lens.remove();
+    eye.style.removeProperty('visibility');
+  });
+  return true;
+}
+
+function travelToWriting(link, returning) {
+  const image = link.querySelector('img');
+  const animations = writing.develop(image, signature, returning);
+  image.style.visibility = 'hidden';
+  playTransition(link, writing.root, returning, animations, () => {
+    image.style.removeProperty('visibility');
+    writing.root.classList.remove('forming');
+  });
+}
+
+// Keep the whole scene mounted until its last frame, including on history back.
+function playTransition(link, page, returning, animations, cleanup) {
   page.inert = true;
   const finish = () => {
     if (transition?.finish !== finish) return;
     transition = null;
     page.inert = false;
-    page.classList.remove('developing');
-    lens.remove();
-    eye.style.removeProperty('visibility');
+    cleanup();
     animations.forEach(animation => animation.cancel());
     if (returning) restoreIndex(link);
   };
@@ -137,13 +156,13 @@ function travelThroughEye(link, page, returning = false) {
       animations.forEach(animation => animation.reverse());
     }
   };
-  animations[1].onfinish = finish;
-  return true;
+  animations[0].onfinish = finish;
 }
 
 function hideSections() {
   if (!painting.root.hidden) painting.leave();
-  cover.hidden = exhibition.root.hidden = painting.root.hidden = true;
+  if (!writing.root.hidden) writing.leave();
+  cover.hidden = exhibition.root.hidden = painting.root.hidden = writing.root.hidden = true;
 }
 
 function restoreIndex(link) {
@@ -155,8 +174,9 @@ function restoreIndex(link) {
 
 function exitSection(link) {
   // Keep the current photograph (or its overview) intact until it is tiny.
-  if (link.hash === '#photography' && !reduceMotion.matches) {
+  if (['#photography', '#writing'].includes(link.hash) && !reduceMotion.matches) {
     if (transition?.reverse) return transition.reverse();
+    if (link.hash === '#writing') return travelToWriting(link, true);
     if (travelThroughEye(link, exhibition.root, true)) return;
   }
   transition?.finish();
@@ -201,6 +221,9 @@ function showRoute(event) {
   document.title = link.querySelector(':scope > span').textContent + ' — YYT';
   if (page === painting.root) {
     painting.enter(link.querySelector('img'), entering && !reduceMotion.matches);
+  } else if (page === writing.root) {
+    writing.enter();
+    if (entering && !reduceMotion.matches) travelToWriting(link, false);
   } else if (entering) {
     travelThroughEye(link, page);
   }
@@ -221,6 +244,7 @@ window.addEventListener('resize', () => transition?.finish());
 back.addEventListener('click', returnToIndex);
 exhibition.root.querySelector('.home').addEventListener('click', returnToIndex);
 painting.root.querySelector('.home').addEventListener('click', returnToIndex);
+writing.root.querySelector('.home').addEventListener('click', returnToIndex);
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || event.defaultPrevented) return;
   if (activeLink) {

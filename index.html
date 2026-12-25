@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="gallery.css">
   <link rel="stylesheet" href="painting.css?v=return1">
   <link rel="stylesheet" href="series.css?v=1">
+  <link rel="stylesheet" href="writing.css">
   <script defer src="photos.js"></script>
   <script defer src="captions.js"></script>
   <script defer src="series.js?v=1"></script>
@@ -17,7 +18,11 @@
   <script defer src="inks.js"></script>
   <script defer src="eye-wall.js?v=return1"></script>
   <script defer src="painting.js?v=return2"></script>
-  <script defer src="main.js?v=return2"></script>
+  <script defer src="writing-index.js"></script>
+  <script defer src="writing-text.js"></script>
+  <script defer src="writing-portrait.js"></script>
+  <script defer src="writing.js"></script>
+  <script defer src="main.js?v=writing1"></script>
 </head>
 <body>
   <!-- The two Ys share a drawing so the mark stays aligned on any device. -->
@@ -54,7 +59,7 @@
         <button class="switch" aria-controls="right" aria-expanded="false" aria-label="YT 之间，文字与其他创意"></button>
         <div id="right" class="gap" inert>
           <div class="pair">
-            <a href="#writing" aria-label="文字 Writing" data-pupil="0.794 0.277">
+            <a href="#writing" aria-label="文字 Writing">
               <img src="assets/writing.svg" alt="" width="1360" height="160">
               <span lang="en">Writing</span>
             </a>
@@ -98,6 +103,28 @@
         <button class="bar down" aria-label="下一幅"></button>
         <button class="folio" aria-expanded="false" aria-label="打开绘画全览"></button>
       </div>
+      <div class="sr-only" role="status"></div>
+    </section>
+    <section class="scene writing" aria-label="文字 Writing" hidden>
+      <button class="home" aria-label="返回 YYT 作品目录">YYT</button>
+      <button class="series-back" hidden>← 目录</button>
+      <div class="writing-label"></div>
+      <div class="word-strip">
+        <div class="word-eye">
+          <img src="assets/writing.svg" alt="" width="1360" height="160" draggable="false">
+          <canvas aria-hidden="true"></canvas>
+        </div>
+        <div class="word-window"><div class="word-titles"></div></div>
+        <button class="bar prev" aria-label="向前滚动目录"></button>
+        <button class="bar next" aria-label="向后滚动目录"></button>
+        <p class="word-cue"></p>
+      </div>
+      <div class="word-reader" hidden tabindex="0" aria-label="阅读正文"><article></article></div>
+      <nav class="word-pages" aria-label="切换文章" hidden>
+        <button aria-label="上一篇">←</button>
+        <span></span>
+        <button aria-label="下一篇">→</button>
+      </nav>
       <div class="sr-only" role="status"></div>
     </section>
     <section class="scene placeholder" aria-labelledby="section-title" hidden>

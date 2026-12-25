@@ -17,3 +17,11 @@ secrets/
 # 原件可能含 GPS，站点只引用 assets/ 下的展示副本
 /Photography/
 /Painting/
+
+# Word 原稿、临时文件和文字草稿仅保留在本地
+/Writing/**/*.[dD][oO][cC]
+/Writing/**/*.[dD][oO][cC][xXmM]
+/Writing/**/~*
+/Writing/_*
+/Writing/.*
+!/Writing/.gitkeep
